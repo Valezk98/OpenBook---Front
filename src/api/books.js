@@ -25,9 +25,13 @@ export default async function addBook(book, token){
     return response.data
 }
 
-export async function getBooks(token){
+export async function getBooks(token, page = 1){
     const response = await axios.get(`${API_URL}/api/books`,
-        {headers: {
+        {
+            params: {
+                page
+            },
+            headers: {
             Authorization : `Bearer ${token}`
         }}
     )

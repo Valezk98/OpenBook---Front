@@ -1,25 +1,35 @@
 import apiCon from "../../api/APIcon";
-import { useState } from "react";
+import { useState, useEffect, useContext } from "react";
 import BookCard from "../BookCard";
-import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import addBook from "../../api/books";
 import { toast } from "react-toastify";
+import { useSearchParams } from "react-router";
 
 export default function Home(){
 
     const {user, token} = useContext(AuthContext)
 
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    //la busqueda y la pagina salen de la url (?q=...&page=...)
+    const query = (searchParams.get("q") || "").trim();
+    const page = Math.max(parseInt(searchParams.get("page"), 10) || 1, 1);
+    //hay resultados para mostrar cuando la url tiene una busqueda
+    const hasSearched = Boolean(query);
+
     //guarda el texto que el user escribe en el input
-    const [search, setSearch] = useState("")
+    const [search, setSearch] = useState(query)
     //guarda los resultados que vienen de la api
     const [books, setBooks] = useState([])    
     //loading indica si está esperando una respuesta de la api
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(Boolean(query))
     //guarda un mensaje cuando hay un error
     const [error, setError] = useState("")
-    //estee se asegura de que el user si ejecutó la busqueda
-    const [hasSearched, setHasSearched] = useState(false)
+    //la cantidad total de libros que devuelve la api
+    const [totalBooks, setTotalBooks] = useState(0);
+    //la cantidad total de paginas
+    const [totalPages, setTotalPages] = useState(0);
 
     const handleAddBook = async (book) =>{
 
@@ -45,27 +55,65 @@ export default function Home(){
     }
 
     
+    //pide los resultados cada vez que cambia la busqueda o la pagina en la url
+    useEffect(() => {
+        if (!query) return;
 
-    const handleSearch = async (event) => {
-        event.preventDefault()
-        
-        if(!search.trim()) return;
+        let cancelled = false;
 
-        setLoading(true)
-        setError("")
+        apiCon(query, page)
+            .then((results) => {
+                if (cancelled) return;
+                setError("");
+                setBooks(results.books);
+                setTotalBooks(results.totalBooks);
+                setTotalPages(results.totalPages);
+            })
+            .catch((error) => {
+                console.error(error);
+                if (!cancelled) setError("No se han podido obtener los datos, intenta nuevamente");
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
 
-        try {
-            const results = await apiCon(search)
-            setBooks(results)
-            setHasSearched(true)
-        } catch (error) {
-            console.error(error)
-            setError("No se han podido obtener los datos, intenta nuevamente")
-        } finally{
-            setLoading(false)
+        return () => {
+            cancelled = true;
+        };
+    }, [query, page]);
+
+    const handleSearch = (event) => {
+        event.preventDefault();
+
+        const nextQuery = search.trim();
+        if (!nextQuery) return;
+
+        //si es la misma busqueda en la pagina 1 no hay nada que pedir
+        if (nextQuery === query && page === 1) return;
+
+        setLoading(true);
+        setError("");
+
+        //buscar de nuevo vuelve a la pagina 1
+        setSearchParams({ q: nextQuery });
+    };
+
+    // función que se ejecuta cuando se hace click en los botones de la paginación
+    const handlePageChange = (newPage) => {
+        if (newPage < 1 || newPage > totalPages) return;
+
+        setLoading(true);
+        setError("");
+
+        const nextParams = new URLSearchParams(searchParams);
+        if (newPage > 1) {
+            nextParams.set("page", String(newPage));
+        } else {
+            nextParams.delete("page");
         }
 
-    }
+        setSearchParams(nextParams, { replace: true });
+    };
 
     return(
         <main className="home-page">
@@ -97,12 +145,7 @@ export default function Home(){
                     aria-label="Buscar libros"
                     placeholder="Busca un libro" 
                     value={search}
-                    onChange={
-                        (event)=>{
-                            setSearch(event.target.value);
-                            setHasSearched(false);
-                        }}
-                    />
+                    onChange={(event) => setSearch(event.target.value)}                    />
 
                     <button className="btn-primary home-search__button" type="submit" disabled={loading}>
                     {loading ? "Buscando..." : "Buscar"}
@@ -138,6 +181,12 @@ export default function Home(){
 
                 <div className="home-container">
 
+                    {error && (
+                        <p className="home-empty">
+                            {error}
+                        </p>
+                    )}
+
                     {loading && (
                         <p className="home-empty">
                             Buscando libros...
@@ -152,10 +201,35 @@ export default function Home(){
 
                     {books.length > 0 && (
                         <>
+                            {totalPages > 1 && (
+                                <div className="home-pagination">
+
+                                    <button
+                                        type="button"
+                                        disabled={page === 1 || loading}
+                                        onClick={() => handlePageChange(page - 1)}
+                                    >
+                                        Anterior
+                                    </button>
+
+                                    <span>
+                                        Página {page} de {totalPages}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        disabled={page >= totalPages || loading}
+                                        onClick={() => handlePageChange(page + 1)}
+                                    >
+                                        Siguiente
+                                    </button>
+
+                                </div>
+                            )}
 
                             <h2 className="home-results__title">
                                 Resultados de búsqueda
-                                <span> ({books.length})</span>
+                                <span> ({totalBooks})</span>
                             </h2>
 
                             <div className="book-grid">
@@ -174,6 +248,31 @@ export default function Home(){
 
                             </div>
 
+                            {totalPages > 1 && (
+                                <div className="home-pagination">
+
+                                    <button
+                                        type="button"
+                                        disabled={page === 1 || loading}
+                                        onClick={() => handlePageChange(page - 1)}
+                                    >
+                                        Anterior
+                                    </button>
+
+                                    <span>
+                                        Página {page} de {totalPages}
+                                    </span>
+
+                                    <button
+                                        type="button"
+                                        disabled={page >= totalPages || loading}
+                                        onClick={() => handlePageChange(page + 1)}
+                                    >
+                                        Siguiente
+                                    </button>
+
+                                </div>
+                            )}
                         </>
                     )}
 

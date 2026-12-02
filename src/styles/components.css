@@ -2007,4 +2007,44 @@
     }
 }
 
+.library-pagination,
+.home-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--color-line);
+}
+
+.library-pagination span,
+.home-pagination span {
+    color: var(--color-taupe);
+    font-size: 0.85rem;
+}
+
+.library-pagination button,
+.home-pagination button {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-walnut);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.library-pagination button:hover:not(:disabled),
+.home-pagination button:hover:not(:disabled) {
+    background-color: #e9dfd1;
+}
+
+.library-pagination button:disabled,
+.home-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 }

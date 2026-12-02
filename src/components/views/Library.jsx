@@ -2,7 +2,7 @@ import { useState, useEffect, useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { getBooks, updateBook, deleteBook } from "../../api/books";
 import BookCover from "../BookCover.jsx";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 export default function Library(){
 
@@ -11,6 +11,23 @@ export default function Library(){
     const [books, setBooks] = useState([])    
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
+
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const page = Math.max(parseInt(searchParams.get("page"), 10) || 1, 1);
+
+    const setPage = (next) => {
+        const value = typeof next === "function" ? next(page) : next;
+        setSearchParams(value > 1 ? { page: String(value) } : {}, { replace: true });
+    };
+
+    const [refresh, setRefresh] = useState(false);
+
+    const [pagination, setPagination] = useState({
+        currentPage: 1,
+        totalPages: 0,
+        totalBooks: 0
+    })
 
     const handleUpdateBooks = async(bookId, field, value) =>{
         try {
@@ -40,6 +57,13 @@ export default function Library(){
 
             await deleteBook(bookId, token)
 
+            // esto va a evitar que quede una pagina vacia si se elimina el ultimo libro de dicha pagina
+            if(books.length === 1 && page > 1){
+                setPage(current => current -1)
+            } else {
+                setRefresh(prev => prev + 1);
+            }
+
             setBooks(prevBooks => (
                 prevBooks.filter((book) => (book._id !== bookId))
             ))
@@ -52,9 +76,11 @@ export default function Library(){
     useEffect(()=>{
         const loadBooks = async () => {
         try {
-            const result = await getBooks(token)
+            const result = await getBooks(token, page)
 
-                setBooks(result)
+                setBooks(result.books)
+                setPagination(result.pagination)
+
             } catch (error) {
                 console.error(error)
                 setError("Hubo un error al obetener tus libros")
@@ -68,7 +94,7 @@ export default function Library(){
         } else {
             setLoading(false)
         }    
-}, [token]);
+}, [token, page, refresh]);
 
 
     return(
@@ -96,9 +122,9 @@ export default function Library(){
 
                     {!loading && !error && books.length > 0 && (
                         <div className="library-header__count">
-                            <span>{books.length}</span>
+                            <span>{pagination.totalBooks}</span>
                             <p>
-                                {books.length === 1 ? "libro guardado" : "libros guardados"}
+                                {pagination.totalBooks === 1 ? "libro guardado" : "libros guardados"}
                             </p>
                         </div>
                     )}
@@ -120,7 +146,7 @@ export default function Library(){
                     </p>
                 )}
 
-                {!loading && !error && books.length === 0 && (
+                {!loading && !error && pagination.totalBooks=== 0 && (
                     <div className="library-empty">
                         <h2>Tu biblioteca está vacía</h2>
                         <p>
@@ -305,11 +331,37 @@ export default function Library(){
                                         />
                                     </div>
                                 </div>
-                            </article>
+                            </article>        
                 )})}
-                    </section>
+                    </section>      
+                       
                 )}
 
+                {pagination.totalPages > 1 && (
+                    <div className="library-pagination">
+
+                        <button
+                            type="button"
+                            disabled={page === 1 || loading}
+                            onClick={() => setPage(current => current - 1)}
+                        >
+                            Anterior
+                        </button>
+
+                        <span>
+                            Página {pagination.currentPage} de {pagination.totalPages}
+                        </span>
+
+                        <button
+                            type="button"
+                            disabled={page >= pagination.totalPages || loading}
+                            onClick={() => setPage(current => current + 1)}
+                        >
+                            Siguiente
+                        </button>
+
+                    </div>
+                )}
             </div>
 
         </main>
