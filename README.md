@@ -1,3 +1,9 @@
+# OpenBook
+
+OpenBook es un sitio para consultar libros de una biblioteca publica, Open Library.
+Tiene un catalogo con millones de libros (Según la misma Open Library) de los cuales hay mas de 2 millones
+que permiten lectura online, en OpenBook podes consultarlos, guardarlos en tu biblioteca, puntuarlos y agregarle una nota personal, y si están disponibles para leer online, podes leerlo sin salir del sitio
+
 # OpenBook - Frontend
 
 Aplicación web de OpenBook, construida con React, Vite y Tailwind CSS.
@@ -31,4 +37,14 @@ npm run dev
 
 ## Deploy
 
+URL: proximamente
+
 Las variables `VITE_*` se incorporan en tiempo de build, así que deben estar definidas antes de `npm run build`.
+
+## IA 
+
+Estuvo presente, bug fixes, sugerencias de estilos, errores de sintaxis y lógica (evitando que llegue al burnout basicamente), nada generado al azar
+
+## Que quedó fuera
+
+Capas de servicio y repositorio desde el comienzo, por los tiempos tuve que omitir algunas cosas que despues de una revisión de proyectos anteriores no me parecieron vitales para este.
