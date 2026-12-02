@@ -1,16 +1,34 @@
-# React + Vite
+# OpenBook - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web de OpenBook, construida con React, Vite y Tailwind CSS.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 o superior
 
-## React Compiler
+## Configuración
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Copiá `.env.example` a `.env` y completá las variables:
 
-## Expanding the ESLint configuration
+- `VITE_API_URL`: URL base del backend (por ejemplo `http://localhost:4000`).
+- `VITE_OPEN_LIBRARY_URL`: endpoint de búsqueda de Open Library.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+El backend está en: https://github.com/Valezk98/OpenBook---Back
+
+## Ejecución
+
+```bash
+npm install
+npm run dev
+```
+
+## Scripts
+
+- `npm run dev`: servidor de desarrollo.
+- `npm run build`: build de producción.
+- `npm run preview`: previsualizar el build.
+- `npm run lint`: análisis con ESLint.
+
+## Deploy
+
+Las variables `VITE_*` se incorporan en tiempo de build, así que deben estar definidas antes de `npm run build`.

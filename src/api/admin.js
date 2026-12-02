@@ -1,9 +1,10 @@
 import axios from "axios";
+import { API_URL } from "./config";
 
-const API_URL = import.meta.env.VITE_ADMINURL;
+const ADMIN_URL = import.meta.env.VITE_ADMINURL || `${API_URL}/api/admin`;
 
 export const getAdminUsers = async (token, page = 1) => {
-    const response = await axios.get(`${API_URL}/users`, {
+    const response = await axios.get(`${ADMIN_URL}/users`, {
         params: { page },
         headers: {
             Authorization: `Bearer ${token}`
@@ -13,7 +14,7 @@ export const getAdminUsers = async (token, page = 1) => {
 };
 
 export const getAdminUserBooks = async(token, userId)=>{
-    const response = await axios.get(`${API_URL}/users/${userId}/books`,
+    const response = await axios.get(`${ADMIN_URL}/users/${userId}/books`,
         {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -25,7 +26,7 @@ export const getAdminUserBooks = async(token, userId)=>{
 }
 
 export const deleteAdminUser = async(token, userId) =>{
-    const response = await axios.delete(`${API_URL}/users/${userId}`,
+    const response = await axios.delete(`${ADMIN_URL}/users/${userId}`,
         {
             headers: {
                 Authorization: `Bearer ${token}`

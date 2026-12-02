@@ -4,6 +4,7 @@ import axios from "axios";
 import { useForm } from "react-hook-form";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigate, Link } from "react-router";
+import { API_URL } from "../../api/config";
 
 export default function Login() {
 
@@ -26,7 +27,7 @@ export default function Login() {
 
         try {
             const response = await axios.post(
-                "http://localhost:4000/api/auth/login",
+                `${API_URL}/api/auth/login`,
                 data
             );
 

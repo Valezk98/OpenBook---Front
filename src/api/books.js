@@ -1,6 +1,7 @@
 //este archivo se encarga de mandar los datos al backend
 
 import axios from "axios";
+import { API_URL } from "./config";
 
 export default async function addBook(book, token){
 
@@ -12,7 +13,7 @@ export default async function addBook(book, token){
         coverId: book.cover_i ?? null
     }
 
-    const response = await axios.post("http://localhost:4000/api/books", bookData,
+    const response = await axios.post(`${API_URL}/api/books`, bookData,
         {
             headers: 
             {
@@ -25,7 +26,7 @@ export default async function addBook(book, token){
 }
 
 export async function getBooks(token){
-    const response = await axios.get("http://localhost:4000/api/books",
+    const response = await axios.get(`${API_URL}/api/books`,
         {headers: {
             Authorization : `Bearer ${token}`
         }}
@@ -36,7 +37,7 @@ export async function getBooks(token){
 
 export async function updateBook(bookId, bookData, token){
 
-    const response = await axios.patch(`http://localhost:4000/api/books/${bookId}`,
+    const response = await axios.patch(`${API_URL}/api/books/${bookId}`,
         bookData, { headers: { Authorization : `Bearer ${token}`}}
     )
 
@@ -45,7 +46,7 @@ export async function updateBook(bookId, bookData, token){
 
 export async function deleteBook(bookId, token){
 
-    const response = await axios.delete(`http://localhost:4000/api/books/${bookId}`,
+    const response = await axios.delete(`${API_URL}/api/books/${bookId}`,
         {
             headers: {
                 Authorization: `Bearer ${token}`

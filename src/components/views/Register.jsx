@@ -5,6 +5,7 @@ import axios from "axios";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigate, Link } from "react-router";
+import { API_URL } from "../../api/config";
 import { registerSchema } from "../../schemas/register.js";
 
 export default function Register() {
@@ -28,7 +29,7 @@ export default function Register() {
 
         try {
             const response = await axios.post(
-                "http://localhost:4000/api/auth/register",
+                `${API_URL}/api/auth/register`,
                 data
             );
 

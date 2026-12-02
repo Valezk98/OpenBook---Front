@@ -1,6 +1,7 @@
 import axios from "axios";
+import { OPEN_LIBRARY_URL } from "./config";
 
-const api = import.meta.env.VITE_APIURL
+const api = OPEN_LIBRARY_URL
 
 export default async function apiCon(query){
         const response = await axios.get(api, {

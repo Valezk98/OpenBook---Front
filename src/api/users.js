@@ -1,7 +1,8 @@
 import axios from "axios";
+import { API_URL } from "./config";
 
 export async function getProfile(token){
-    const response = await axios.get('http://localhost:4000/api/users/me',
+    const response = await axios.get(`${API_URL}/api/users/me`,
         {
             headers: { Authorization: `Bearer ${token}` }
         }
@@ -11,7 +12,7 @@ export async function getProfile(token){
 }
 
 export async function updateProfile(profileData, token){
-    const response = await axios.patch('http://localhost:4000/api/users/me', profileData,
+    const response = await axios.patch(`${API_URL}/api/users/me`, profileData,
         {
             headers: {Authorization: `Bearer ${token}`}
         }
@@ -21,7 +22,7 @@ export async function updateProfile(profileData, token){
 }
 
 export async function deleteProfile(token, currentPassword){
-    const response = await axios.delete('http://localhost:4000/api/users/me',
+    const response = await axios.delete(`${API_URL}/api/users/me`,
         {
             headers: {
                 Authorization: `Bearer ${token}`
