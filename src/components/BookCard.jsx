@@ -94,7 +94,7 @@ export default function BookCard({ book, onAddBook }) {
                 {/* ACCIONES */}
                 <div className="book-card__actions">
 
-                    <Link to={`/book/${workId}`} target="_blank" className="btn-secondary">
+                    <Link to={`/book/${workId}`}  className="btn-secondary">
                         Ver detalles
                     </Link>
 

@@ -39,6 +39,23 @@ export async function getBooks(token, page = 1){
     return response.data;
 }
 
+//busca un libro puntual de la biblioteca por su clave de Open Library
+//devuelve el libro o null si no está en la biblioteca del usuario
+export async function getBookFromLibrary(token, openLibraryKey){
+    const response = await axios.get(`${API_URL}/api/books`,
+        {
+            params: {
+                openLibraryKey
+            },
+            headers: {
+                Authorization : `Bearer ${token}`
+            }
+        }
+    )
+
+    return response.data.books[0] || null;
+}
+
 export async function updateBook(bookId, bookData, token){
 
     const response = await axios.patch(`${API_URL}/api/books/${bookId}`,

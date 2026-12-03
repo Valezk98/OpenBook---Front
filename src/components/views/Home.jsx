@@ -6,36 +6,91 @@ import addBook from "../../api/books";
 import { toast } from "react-toastify";
 import { useSearchParams } from "react-router";
 
-export default function Home(){
+export default function Home() {
 
-    const {user, token} = useContext(AuthContext)
+    const { user, token } = useContext(AuthContext);
 
     const [searchParams, setSearchParams] = useSearchParams();
 
-    //la busqueda y la pagina salen de la url (?q=...&page=...)
+    // La búsqueda y la página se obtienen de la URL
     const query = (searchParams.get("q") || "").trim();
     const page = Math.max(parseInt(searchParams.get("page"), 10) || 1, 1);
-    //hay resultados para mostrar cuando la url tiene una busqueda
+
     const hasSearched = Boolean(query);
 
-    //guarda el texto que el user escribe en el input
-    const [search, setSearch] = useState(query)
-    //guarda los resultados que vienen de la api
-    const [books, setBooks] = useState([])    
-    //loading indica si está esperando una respuesta de la api
-    const [loading, setLoading] = useState(Boolean(query))
-    //guarda un mensaje cuando hay un error
-    const [error, setError] = useState("")
-    //la cantidad total de libros que devuelve la api
+    // Estados
+    const [search, setSearch] = useState(query);
+    const [books, setBooks] = useState([]);
+    const [loading, setLoading] = useState(Boolean(query));
+    const [error, setError] = useState("");
     const [totalBooks, setTotalBooks] = useState(0);
-    //la cantidad total de paginas
     const [totalPages, setTotalPages] = useState(0);
 
-    const handleAddBook = async (book) =>{
 
-        if(!user){
-            toast.info("Inicia sesión para agregar libros.")
-            return false; 
+    // Sincroniza el input cuando cambia la búsqueda en la URL
+    useEffect(() => {
+        setSearch(query);
+    }, [query]);
+
+
+    // Obtiene los libros cada vez que cambia la búsqueda o la página
+    useEffect(() => {
+
+        if (!query) {
+            setBooks([]);
+            setTotalBooks(0);
+            setTotalPages(0);
+            setLoading(false);
+            setError("");
+            return;
+        }
+
+        let cancelled = false;
+
+        const loadBooks = async () => {
+
+            setLoading(true);
+            setError("");
+
+            try {
+                const results = await apiCon(query, page);
+
+                if (cancelled) return;
+
+                setBooks(results.books);
+                setTotalBooks(results.totalBooks);
+                setTotalPages(results.totalPages);
+
+            } catch (error) {
+                console.error(error);
+
+                if (!cancelled) {
+                    setBooks([]);
+                    setError("No se han podido obtener los datos, intenta nuevamente");
+                }
+
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadBooks();
+
+        return () => {
+            cancelled = true;
+        };
+
+    }, [query, page]);
+
+
+    // Agrega un libro a la biblioteca del usuario
+    const handleAddBook = async (book) => {
+
+        if (!user) {
+            toast.info("Inicia sesión para agregar libros.");
+            return false;
         }
 
         try {
@@ -43,80 +98,50 @@ export default function Home(){
             toast.success(response.message);
 
             return true;
-            
+
         } catch (error) {
-            if(error.response?.status === 409){
-                toast.warning("Este libro ya está en tu biblioteca")
+            if (error.response?.status === 409) {
+                toast.warning("Este libro ya está en tu biblioteca");
             } else {
-                toast.error("No se pudo agregar")
+                toast.error("No se pudo agregar");
             }
-            return false
+
+            return false;
         }
-    }
+    };
 
-    
-    //pide los resultados cada vez que cambia la busqueda o la pagina en la url
-    useEffect(() => {
-        if (!query) return;
 
-        let cancelled = false;
-
-        apiCon(query, page)
-            .then((results) => {
-                if (cancelled) return;
-                setError("");
-                setBooks(results.books);
-                setTotalBooks(results.totalBooks);
-                setTotalPages(results.totalPages);
-            })
-            .catch((error) => {
-                console.error(error);
-                if (!cancelled) setError("No se han podido obtener los datos, intenta nuevamente");
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
-
-        return () => {
-            cancelled = true;
-        };
-    }, [query, page]);
-
+    // Realiza una nueva búsqueda y vuelve a la página 1
     const handleSearch = (event) => {
         event.preventDefault();
 
         const nextQuery = search.trim();
+
         if (!nextQuery) return;
 
-        //si es la misma busqueda en la pagina 1 no hay nada que pedir
+        // Evita repetir la misma búsqueda si ya estamos en la página 1
         if (nextQuery === query && page === 1) return;
 
-        setLoading(true);
-        setError("");
-
-        //buscar de nuevo vuelve a la pagina 1
         setSearchParams({ q: nextQuery });
     };
 
-    // función que se ejecuta cuando se hace click en los botones de la paginación
+
+    // Cambia la página mediante la URL
     const handlePageChange = (newPage) => {
+
         if (newPage < 1 || newPage > totalPages) return;
 
-        setLoading(true);
-        setError("");
-
-        const nextParams = new URLSearchParams(searchParams);
-        if (newPage > 1) {
-            nextParams.set("page", String(newPage));
-        } else {
-            nextParams.delete("page");
-        }
-
-        setSearchParams(nextParams, { replace: true });
+        setSearchParams(
+            newPage === 1
+                ? { q: query }
+                : { q: query, page: String(newPage) }
+        );
     };
 
-    return(
+
+    return (
         <main className="home-page">
+
             {/* HERO */}
 
             <section className="home-hero">
@@ -138,27 +163,34 @@ export default function Home(){
                         Cada lector, un mundo.
                     </p>
 
-                <form onSubmit={handleSearch} className="home-search">
-                    <input 
-                    className="home-search__input"
-                    type="text"
-                    aria-label="Buscar libros"
-                    placeholder="Busca un libro" 
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}                    />
+                    <form onSubmit={handleSearch} className="home-search">
 
-                    <button className="btn-primary home-search__button" type="submit" disabled={loading}>
-                    {loading ? "Buscando..." : "Buscar"}
-                    </button>
-                </form>
+                        <input
+                            className="home-search__input"
+                            type="text"
+                            aria-label="Buscar libros"
+                            placeholder="Busca un libro"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
 
-                <p className="home-hero__hint">
+                        <button
+                            className="btn-primary home-search__button"
+                            type="submit"
+                            disabled={loading}
+                        >
+                            {loading ? "Buscando..." : "Buscar"}
+                        </button>
+
+                    </form>
+
+                    <p className="home-hero__hint">
                         DESCUBRÍ TU PRÓXIMA LECTURA
                     </p>
 
                 </div>
 
-                {hasSearched && 
+                {hasSearched && (
                     <a
                         href="#home-results"
                         className="home-hero__scroll animate-pulse"
@@ -166,122 +198,122 @@ export default function Home(){
                         Tus resultados
                         <span>↓</span>
                     </a>
-                }
+                )}
 
             </section>
 
 
             {/* RESULTADOS */}
 
-            {hasSearched && 
+            {hasSearched && (
                 <section
-                id="home-results"
-                className="home-results-section"
-            >
+                    id="home-results"
+                    className="home-results-section"
+                >
 
-                <div className="home-container">
+                    <div className="home-container">
 
-                    {error && (
-                        <p className="home-empty">
-                            {error}
-                        </p>
-                    )}
+                        {error && (
+                            <p className="home-empty">
+                                {error}
+                            </p>
+                        )}
 
-                    {loading && (
-                        <p className="home-empty">
-                            Buscando libros...
-                        </p>
-                    )}
+                        {loading && (
+                            <p className="home-empty">
+                                Buscando libros...
+                            </p>
+                        )}
 
-                    {hasSearched && !loading && books.length === 0 && !error && (
-                        <p className="home-empty">
-                            No se encontraron resultados.
-                        </p>
-                    )}
+                        {!loading && books.length === 0 && !error && (
+                            <p className="home-empty">
+                                No se encontraron resultados.
+                            </p>
+                        )}
 
-                    {books.length > 0 && (
-                        <>
-                            {totalPages > 1 && (
-                                <div className="home-pagination">
+                        {!loading && books.length > 0 && (
+                            <>
 
-                                    <button
-                                        type="button"
-                                        disabled={page === 1 || loading}
-                                        onClick={() => handlePageChange(page - 1)}
-                                    >
-                                        Anterior
-                                    </button>
+                            {/* PAGINACIÓN */}
 
-                                    <span>
-                                        Página {page} de {totalPages}
-                                    </span>
+                                {totalPages > 1 && (
+                                    <div className="home-pagination">
 
-                                    <button
-                                        type="button"
-                                        disabled={page >= totalPages || loading}
-                                        onClick={() => handlePageChange(page + 1)}
-                                    >
-                                        Siguiente
-                                    </button>
+                                        <button
+                                            type="button"
+                                            disabled={page === 1 || loading}
+                                            onClick={() => handlePageChange(page - 1)}
+                                        >
+                                            Anterior
+                                        </button>
 
-                                </div>
-                            )}
+                                        <span>
+                                            Página {page} de {totalPages}
+                                        </span>
 
-                            <h2 className="home-results__title">
-                                Resultados de búsqueda
-                                <span> ({totalBooks})</span>
-                            </h2>
-
-                            <div className="book-grid">
-
-                                {books.map((book) => (
-                                    <div
-                                        key={book.key}
-                                        className="book-grid__item"
-                                    >
-                                        <BookCard
-                                            book={book}
-                                            onAddBook={handleAddBook}
-                                        />
+                                        <button
+                                            type="button"
+                                            disabled={page >= totalPages || loading}
+                                            onClick={() => handlePageChange(page + 1)}
+                                        >
+                                            Siguiente
+                                        </button>
                                     </div>
-                                ))}
+                                )}
 
-                            </div>
+                                <h2 className="home-results__title">
+                                    Resultados de búsqueda
+                                    <span> ({totalBooks})</span>
+                                </h2>
 
-                            {totalPages > 1 && (
-                                <div className="home-pagination">
+                                <div className="book-grid">
 
-                                    <button
-                                        type="button"
-                                        disabled={page === 1 || loading}
-                                        onClick={() => handlePageChange(page - 1)}
-                                    >
-                                        Anterior
-                                    </button>
-
-                                    <span>
-                                        Página {page} de {totalPages}
-                                    </span>
-
-                                    <button
-                                        type="button"
-                                        disabled={page >= totalPages || loading}
-                                        onClick={() => handlePageChange(page + 1)}
-                                    >
-                                        Siguiente
-                                    </button>
+                                    {books.map((book) => (
+                                        <div
+                                            key={book.key}
+                                            className="book-grid__item"
+                                        >
+                                            <BookCard
+                                                book={book}
+                                                onAddBook={handleAddBook}
+                                            />
+                                        </div>
+                                    ))}
 
                                 </div>
-                            )}
-                        </>
-                    )}
 
-                </div>
 
-            </section>
-                
-            }
+                                {/* PAGINACIÓN */}
 
+                                {totalPages > 1 && (
+                                    <div className="home-pagination">
+
+                                        <button
+                                            type="button"
+                                            disabled={page === 1 || loading}
+                                            onClick={() => handlePageChange(page - 1)}
+                                        >
+                                            Anterior
+                                        </button>
+
+                                        <span>
+                                            Página {page} de {totalPages}
+                                        </span>
+
+                                        <button
+                                            type="button"
+                                            disabled={page >= totalPages || loading}
+                                            onClick={() => handlePageChange(page + 1)}
+                                        >
+                                            Siguiente
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </div>
+                </section>
+            )}
         </main>
     );
 }

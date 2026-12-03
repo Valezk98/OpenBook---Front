@@ -3,7 +3,7 @@ import getBookDetails from "../../api/openL.js";
 import { useState, useEffect, useContext } from "react";
 import { useParams, Link } from "react-router";
 import { AuthContext } from "../../context/AuthContext.jsx";
-import addBook, { getBooks, updateBook } from "../../api/books.js";
+import addBook, { getBookFromLibrary, updateBook } from "../../api/books.js";
 import BookCover from "../BookCover.jsx";
 
 export default function BookPage() {
@@ -136,13 +136,11 @@ export default function BookPage() {
             try {
                 setCheckingLibrary(true);
 
-                const books = await getBooks(token);
+                //pide directamente el libro a la biblioteca (no pagina los resultados)
+                //así funciona aunque el usuario tenga más libros que el límite de una página
+                const foundBook = await getBookFromLibrary(token, `/works/${workId}`);
 
-                const foundBook = books.find(
-                    (item) => item.openLibraryKey === `/works/${workId}`
-                );
-
-                setUserBook(foundBook || null);
+                setUserBook(foundBook);
 
             } catch (error) {
                 console.error(error);
