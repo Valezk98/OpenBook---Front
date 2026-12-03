@@ -16,6 +16,13 @@ export default function Home() {
     const query = (searchParams.get("q") || "").trim();
     const page = Math.max(parseInt(searchParams.get("page"), 10) || 1, 1);
 
+    //los filtros se mantienen aunque se cambie de pagina
+    const availabilityParam = searchParams.get("availability") ?? "";
+    const availabilityFilter = availabilityParam
+    .split(",")
+    .filter((filter) => ["open", "borrowable"].includes(filter));
+
+
     const hasSearched = Boolean(query);
 
     // Estados
@@ -53,7 +60,7 @@ export default function Home() {
             setError("");
 
             try {
-                const results = await apiCon(query, page);
+                const results = await apiCon(query, page, availabilityFilter);
 
                 if (cancelled) return;
 
@@ -82,7 +89,7 @@ export default function Home() {
             cancelled = true;
         };
 
-    }, [query, page]);
+    }, [query, page, availabilityParam]);
 
 
     // Agrega un libro a la biblioteca del usuario
@@ -131,14 +138,50 @@ export default function Home() {
 
         if (newPage < 1 || newPage > totalPages) return;
 
-        setSearchParams(
-            newPage === 1
-                ? { q: query }
-                : { q: query, page: String(newPage) }
-        );
+        const params = new URLSearchParams;
+
+        params.set("q", query);
+
+        if(newPage > 1){
+            params.set("page", String(newPage))
+        }
+
+        if(availabilityParam){
+            params.set("availability", availabilityParam)
+        }
+
+        setSearchParams(params);
     };
 
 
+    // función para modificar los filtros
+    const toggleAvFilter = (status) =>{
+        const nextFilters = availabilityFilter.includes(status)
+        ? availabilityFilter.filter(filter => filter !== status)
+        : [...availabilityFilter, status];
+
+        const params = new URLSearchParams(searchParams)
+
+        params.delete("page")
+
+        if(nextFilters.length > 0){
+            params.set("availability", nextFilters.join(","));
+        } else {
+            params.delete("availability")
+        }
+
+        setSearchParams(params);
+    }
+    
+    //para borrar los filtros
+    const clearAvFilters = () => {
+        const params = new URLSearchParams(searchParams);
+
+        params.delete("availability")
+        params.delete("page")
+
+        setSearchParams(params)
+    }
     return (
         <main className="home-page">
 
@@ -227,7 +270,10 @@ export default function Home() {
 
                         {!loading && books.length === 0 && !error && (
                             <p className="home-empty">
-                                No se encontraron resultados.
+                                {availabilityFilter.length > 0
+                                    ? "No se encontraron libros con la disponibilidad seleccionada."
+                                    : "No se encontraron resultados."
+                                }
                             </p>
                         )}
 
@@ -261,10 +307,72 @@ export default function Home() {
                                     </div>
                                 )}
 
-                                <h2 className="home-results__title">
-                                    Resultados de búsqueda
-                                    <span> ({totalBooks})</span>
-                                </h2>
+                                
+                                <div className="home-results__toolbar">
+
+                                    <h2 className="home-results__title">
+                                        Resultados de búsqueda
+                                        <span> ({totalBooks})</span>
+                                    </h2>
+
+                                    <details className="home-filter">
+
+                                        <summary className="home-filter__trigger">
+
+                                            <span>Disponibilidad</span>
+
+                                            {availabilityFilter.length > 0 && (
+                                                <span className="home-filter__count">
+                                                    {availabilityFilter.length}
+                                                </span>
+                                            )}
+
+                                            <span className="home-filter__arrow">▼</span>
+
+                                        </summary>
+
+                                        <div className="home-filter__menu">
+
+                                            <p className="home-filter__title">
+                                                Filtrar por disponibilidad
+                                            </p>
+
+                                            <label className="home-filter__option">
+
+                                                <input
+                                                    type="checkbox"
+                                                    checked={availabilityFilter.includes("open")}
+                                                    onChange={() => toggleAvFilter("open")}
+                                                />
+
+                                                <span>Lectura directa</span>
+                                            </label>
+
+                                            <label className="home-filter__option">
+
+                                                <input
+                                                    type="checkbox"
+                                                    checked={availabilityFilter.includes("borrowable")}
+                                                    onChange={() => toggleAvFilter("borrowable")}
+                                                />
+                                                <span>Préstamo digital</span>
+
+                                            </label>
+
+                                            <button
+                                                type="button"
+                                                className="home-filter__clear"
+                                                onClick={clearAvFilters}
+                                                disabled={availabilityFilter.length === 0}
+                                            >
+                                                Limpiar filtros
+                                            </button>
+                                        </div>
+
+                                    </details>
+
+                                </div>
+
 
                                 <div className="book-grid">
 

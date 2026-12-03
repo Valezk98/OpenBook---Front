@@ -2047,4 +2047,96 @@
     cursor: not-allowed;
 }
 
+
+    /* =========================
+       HOME RESULTS FILTERS
+    ========================= */
+
+    .home-results__toolbar {
+        @apply mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center;
+    }
+
+    .home-results__toolbar .home-results__title {
+        @apply mb-0;
+    }
+
+    /* FILTER DROPDOWN */
+
+    .home-filter {
+        @apply relative shrink-0;
+        font-family: var(--font-quicksand);
+    }
+
+    .home-filter__trigger {
+        @apply flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm font-medium transition;
+        background-color: var(--color-paper-soft);
+        border-color: var(--color-line);
+        color: var(--color-walnut);
+    }
+
+    .home-filter__trigger::-webkit-details-marker {
+        display: none;
+    }
+
+    .home-filter__trigger:hover {
+        border-color: var(--color-taupe);
+    }
+
+    .home-filter__count {
+        @apply flex h-5 w-5 items-center justify-center rounded-full text-xs;
+        background-color: var(--color-walnut);
+        color: var(--color-paper-soft);
+    }
+
+    .home-filter__arrow {
+        @apply text-[10px] transition;
+        color: var(--color-taupe);
+    }
+
+    .home-filter[open] .home-filter__arrow {
+        transform: rotate(180deg);
+    }
+
+    /* FILTER MENU */
+
+    .home-filter__menu {
+        @apply absolute right-0 top-full z-30 mt-2 w-64 rounded-xl border p-4 shadow-lg;
+        background-color: var(--color-paper-soft);
+        border-color: var(--color-line);
+    }
+
+    .home-filter__title {
+        @apply mb-3 text-xs font-semibold;
+        color: var(--color-ink);
+    }
+
+    /* CHECKBOX OPTIONS */
+
+    .home-filter__option {
+        @apply flex cursor-pointer items-center gap-3 rounded-lg px-2 py-3 text-sm transition;
+        color: var(--color-walnut);
+    }
+
+    .home-filter__option:hover {
+        background-color: var(--color-paper);
+    }
+
+    .home-filter__option input {
+        @apply h-4 w-4 shrink-0 cursor-pointer;
+        accent-color: var(--color-terracotta);
+    }
+
+    /* CLEAR FILTERS */
+
+    .home-filter__clear {
+        @apply mt-3 w-full border-t pt-3 text-left text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40;
+        border-color: var(--color-line);
+        color: var(--color-terracotta);
+    }
+
+    .home-filter__clear:hover:not(:disabled) {
+        color: var(--color-ink);
+    }
+
+
 }
