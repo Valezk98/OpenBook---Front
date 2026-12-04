@@ -15,7 +15,7 @@ export default function ThemeToggle() {
       aria-label="Cambiar tema"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
     >
-      {theme === "dark" ? "🔅" : "🌙"}
+      {theme === "dark" ? <i className="bx bx-sun cursor-pointer items-center justify-center text-2xl text-amber-400"></i> : <i className="bx bx-moon cursor-pointer items-center justify-center text-2xl text-amber-700"></i>}
     </button>
   );
 }
