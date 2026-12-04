@@ -30,7 +30,7 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <Link to="/profile" className="site-nav__link">{user.name}</Link>
+              <Link to="/profile" className="site-nav__link">Mi perfil</Link>
               <Link to="/library" className="site-nav__link">Mi biblioteca</Link>
               <button onClick={logout} className="site-nav__logout">
                 Cerrar sesión
