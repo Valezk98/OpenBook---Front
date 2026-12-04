@@ -321,6 +321,42 @@
     /* =========================
          NAVBAR
     ========================= */
+
+    /* NAV MENU */
+
+    .site-nav__right {
+        @apply flex items-center gap-3 sm:gap-6;
+        font-family: "Quicksand", sans;
+    }
+
+    .site-nav__toggle {
+        @apply inline-flex cursor-pointer items-center justify-center text-3xl transition;
+        color: #f1dfd7;
+    }
+
+    .site-nav__toggle:hover {
+        color: var(--color-taupe);
+    }
+
+    .nav-menu {
+        @apply absolute top-full left-0 w-full border-t px-5 py-3 shadow-lg;
+        background-color: rgba(56, 42, 35, 0.98);
+        border-color: rgb(255 255 255 / 10%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        font-family: "Quicksand", sans;
+    }
+
+    .nav-menu__link {
+        @apply block w-full cursor-pointer rounded-lg px-4 py-3 text-center text-base font-medium transition;
+        color: #FAF7F0;
+    }
+
+    .nav-menu__link:hover {
+        background-color: rgb(255 255 255 / 10%);
+        color: var(--color-paper-soft);
+    }
+
     .site-header {
         @apply sticky top-0 z-50 w-full;
         backdrop-filter: blur(12px);
@@ -336,7 +372,7 @@
         font-family: "Great Vibes", sans
     }
     .site-nav__links {
-        @apply flex flex-wrap items-center justify-end gap-3 sm:gap-6;
+        @apply flex-wrap items-center justify-end gap-3 sm:gap-6;
         font-family: "Quicksand", sans
     }
     .site-nav__link {
@@ -2137,6 +2173,7 @@
     .home-filter__clear:hover:not(:disabled) {
         color: var(--color-ink);
     }
+
 
 
 }

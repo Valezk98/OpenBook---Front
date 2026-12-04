@@ -10,7 +10,9 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       className="site-nav__link"
+      aria-label="Cambiar tema"
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
     >
       {theme === "dark" ? "🔅" : "🌙"}
