@@ -2174,6 +2174,30 @@
         color: var(--color-ink);
     }
 
+    /* =========================
+       SERVICE BANNER
+    ========================= */
 
+    .service-banner {
+        @apply flex flex-col items-center justify-center gap-2 px-5 py-3 text-center text-sm font-medium sm:flex-row sm:justify-between;
+        background-color: rgba(166, 107, 67, 0.96);
+        color: var(--color-paper-soft);
+        font-family: var(--font-quicksand);
+    }
+
+    .service-banner__text {
+        @apply max-w-5xl;
+        margin: 0;
+    }
+
+    .service-banner__retry {
+        @apply shrink-0 cursor-pointer rounded-lg border px-3 py-1 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60;
+        border-color: rgba(255, 255, 255, 0.55);
+        color: var(--color-paper-soft);
+    }
+
+    .service-banner__retry:hover:not(:disabled) {
+        background-color: rgba(255, 255, 255, 0.15);
+    }
 
 }
