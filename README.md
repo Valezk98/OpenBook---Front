@@ -37,7 +37,7 @@ npm run dev
 
 ## Deploy
 
-URL: proximamente
+URL: https://app-openbook.netlify.app/
 
 Las variables `VITE_*` se incorporan en tiempo de build, así que deben estar definidas antes de `npm run build`.
 
