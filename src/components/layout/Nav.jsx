@@ -36,7 +36,11 @@ export default function Navbar() {
                 Cerrar sesión
               </button>
             </>
+
+            
           )}
+
+          <i className="bx bx-menu text-3xl cursor-pointer lg:hidden!"></i>
         </div>
       </nav>
     </header>
