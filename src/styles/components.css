@@ -79,7 +79,7 @@
 
     .book-card__availability--borrow span,
     .book-card__availability--borrow a {
-        color: var(--color-walnut);
+        color: #695345;
     }
 
     /* PRÉSTAMO NO DISPONIBLE */
@@ -426,7 +426,7 @@
 
     .library-header__eyebrow {
         @apply text-xs font-semibold uppercase tracking-[0.25em];
-        color: var(--color-paper);
+        color: #E7DDCB;
         font-family: var(--font-quicksand);
     }
 
@@ -636,7 +636,7 @@
 
     .profile-header__eyebrow {
         @apply text-xs font-semibold uppercase tracking-[0.25em];
-        color: var(--color-paper);
+        color: #E7DDCB;
         font-family: var(--font-quicksand);
     }
 
